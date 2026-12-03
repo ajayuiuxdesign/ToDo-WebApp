@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My To-Do List</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="card">
+    <h1>My To-Do List</h1>
+    <p class="subtitle">{{ remaining }} task{{ '' if remaining == 1 else 's' }} remaining</p>
+
+    <!-- Add task -->
+    <form action="{{ url_for('add') }}" method="post" class="add-form">
+      <input type="text" name="title" placeholder="What needs to be done?" autocomplete="off" required autofocus>
+      <button type="submit" class="btn primary">Add</button>
+    </form>
+
+    <!-- Filters -->
+    <nav class="filters">
+      <a href="{{ url_for('index', filter='all') }}" class="{{ 'active' if filter_by == 'all' }}">All</a>
+      <a href="{{ url_for('index', filter='active') }}" class="{{ 'active' if filter_by == 'active' }}">Active</a>
+      <a href="{{ url_for('index', filter='done') }}" class="{{ 'active' if filter_by == 'done' }}">Done</a>
+    </nav>
+
+    <!-- Task list -->
+    <ul class="task-list">
+      {% for task in tasks %}
+      <li class="task {{ 'done' if task.done }}">
+        <form action="{{ url_for('toggle', task_id=task.id) }}" method="post">
+          <button type="submit" class="check" aria-label="Toggle done">
+            {{ '&#10003;'|safe if task.done }}
+          </button>
+        </form>
+
+        <form action="{{ url_for('edit', task_id=task.id) }}" method="post" class="edit-form">
+          <input type="text" name="title" value="{{ task.title }}" class="task-title" autocomplete="off">
+        </form>
+
+        <form action="{{ url_for('delete', task_id=task.id) }}" method="post">
+          <button type="submit" class="btn delete" aria-label="Delete task">&times;</button>
+        </form>
+      </li>
+      {% else %}
+      <li class="empty">Nothing here yet.</li>
+      {% endfor %}
+    </ul>
+
+    <form action="{{ url_for('clear_completed') }}" method="post" class="footer">
+      <button type="submit" class="btn link">Clear completed</button>
+    </form>
+  </main>
+</body>
+</html>
